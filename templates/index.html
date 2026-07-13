@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RAG-powered document Q&A with a premium Gemini-inspired interface">
+    <title>DocRAG — AI Document Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28">
+                    <path d="M12 2L2 19.5h20L12 2zm0 4l6.5 11.5h-13L12 6z" fill="url(#logoGrad)"/>
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8ab4f8"/>
+                            <stop offset="100%" style="stop-color:#c58af9"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">DocRAG</span>
+            </div>
+            <button id="sidebar-toggle" class="icon-btn" title="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <button id="new-chat-btn" class="new-chat-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            New chat
+        </button>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                Documents
+            </div>
+            <div class="upload-panel">
+                <input id="document-upload-input" class="upload-input" type="file" accept=".pdf,.doc,.docx,.txt,.md">
+                <button id="document-upload-btn" class="upload-btn" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Add document
+                </button>
+                <div id="upload-status" class="upload-status" hidden>
+                    <div class="upload-status-top">
+                        <span id="upload-file-name" class="upload-file-name"></span>
+                        <span id="upload-percent" class="upload-percent">0%</span>
+                    </div>
+                    <div class="upload-progress">
+                        <div id="upload-progress-bar" class="upload-progress-bar"></div>
+                    </div>
+                    <div id="upload-stage-list" class="upload-stage-list"></div>
+                </div>
+            </div>
+            <div id="document-filters" class="document-filters">
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                Recent
+            </div>
+            <div id="conversation-list" class="conversation-list">
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <span class="user-name">DocRAG User</span>
+            </div>
+        </div>
+    </aside>
+
+    <main id="main-content" class="main-content">
+        <header class="top-bar">
+            <button id="mobile-menu-btn" class="icon-btn mobile-only" title="Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <div class="top-bar-spacer"></div>
+        </header>
+
+        <div id="chat-container" class="chat-container">
+            <div id="welcome-screen" class="welcome-screen">
+                <h1 class="welcome-title">What would you like to know?</h1>
+                <p class="welcome-subtitle">Ask me anything about your uploaded documents</p>
+                <div class="suggestion-chips">
+                    <button class="chip" data-query="Summarize the main findings of the document">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Summarize the main findings
+                    </button>
+                    <button class="chip" data-query="What is the methodology used in the document?">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        What methodology is used?
+                    </button>
+                    <button class="chip" data-query="List the key conclusions and takeaways">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        Key conclusions & takeaways
+                    </button>
+                    <button class="chip" data-query="Compare the results across different sections">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Compare results across sections
+                    </button>
+                </div>
+            </div>
+
+            <div id="messages-area" class="messages-area" style="display: none;"></div>
+        </div>
+
+        <div class="input-wrapper">
+            <div class="input-container">
+                <textarea id="chat-input" class="chat-input" placeholder="Ask about your documents..." rows="1"></textarea>
+                <button id="send-btn" class="send-btn" title="Send message" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </div>
+            <p class="input-disclaimer">DocRAG may produce inaccurate information. Verify important facts with original sources.</p>
+        </div>
+    </main>
+
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <p>Ingesting documents & starting up...</p>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

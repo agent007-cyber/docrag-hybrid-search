@@ -1,0 +1,33 @@
+from src.chat_history.db import (
+    add_conversation_doc,
+    add_message,
+    conversation_exists,
+    create_conversation,
+    delete_conversation,
+    format_history_for_context,
+    get_conversation_docs,
+    get_conversation_history,
+    get_or_create_today_conversation,
+    get_recent_conversations,
+    remove_conversation_doc,
+    remove_document_references,
+    rewrite_query_with_history,
+    set_conversation_docs,
+)
+
+__all__ = [
+    "create_conversation",
+    "get_or_create_today_conversation",
+    "add_message",
+    "get_conversation_history",
+    "get_recent_conversations",
+    "delete_conversation",
+    "conversation_exists",
+    "remove_document_references",
+    "format_history_for_context",
+    "rewrite_query_with_history",
+    "get_conversation_docs",
+    "set_conversation_docs",
+    "add_conversation_doc",
+    "remove_conversation_doc",
+]

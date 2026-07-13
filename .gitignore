@@ -1,0 +1,39 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Runtime data
+chat_history.db
+chat_history.db-*
+qdrant_data/
+data/
+features.docx
+
+# Uploaded/local documents
+docs/*
+!docs/.gitkeep
+!docs/screenshots/
+!docs/screenshots/*.png
+
+# Editors and operating systems
+.idea/
+.vscode/
+.claude/
+.agents/
+.DS_Store
+Thumbs.db
